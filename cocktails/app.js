@@ -19,7 +19,7 @@ function node(tag, value) {
 function choices(i) { return [i, ...(i.substitutes || [])]; }
 function quantity(i) { return [i.amount, i.amount_max ? '– '+i.amount_max : '', bilingual(i.units)].filter(x => x != null && x !== '').join(' '); }
 async function start() {
-  const response = await fetch('recipes.json?v=photos1');
+  const response = await fetch('recipes.json?v=full-catalog');
   if (!response.ok) throw Error();
   const recipes = await response.json();
   const language = await fetch('zh.json');
@@ -94,7 +94,7 @@ async function start() {
         }
         if(r.garnish) card.append(node('p','装饰 / Garnish · '+bilingual(r.garnish)));
       };
-      if (!missing.length && r.photo) {
+      if (r.photo) {
         const row = node('div','');
         row.className = 'illustrated';
         const image = document.createElement('img');
@@ -102,7 +102,10 @@ async function start() {
         image.alt = bilingual(r.name);
         image.loading = 'lazy';
         image.onerror = () => row.replaceWith(card);
-        row.append(card,image);
+        const figure = node('figure','');
+        figure.append(image);
+        if (r.illustration) figure.append(node('figcaption','AI 示意图 · AI illustration'));
+        row.append(card,figure);
         list.append(row);
       } else {
         list.append(card);
