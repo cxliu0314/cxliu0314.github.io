@@ -1,5 +1,6 @@
 const el = id => document.getElementById(id);
 const zh = {'gin':'金酒 琴酒','london-dry-gin':'伦敦干金酒','light-rum':'白朗姆酒','dark-rum':'黑朗姆酒','vodka':'伏特加','lime-juice':'青柠汁','lemon-juice':'柠檬汁','simple-syrup':'糖浆','sugar':'白糖','tequila-blanco':'银龙舌兰','bourbon-whiskey':'波本威士忌','orange-juice':'橙汁','pineapple-juice':'菠萝汁','cola':'可乐','soda-water':'苏打水','tonic-water':'汤力水','angostura-aromatic-bitters':'安格斯图拉苦精','triple-sec':'橙味利口酒','campari':'金巴利','mint':'薄荷','egg-white':'蛋清','water':'水'};
+Object.assign(zh, {cointreau:'君度', tonic:'汤力水', 'club-soda':'苏打水', 'grenadine-syrup':'红石榴糖浆', whiskey:'威士忌', lime:'青柠', orange:'橙子', 'coconut-water':'椰子水', 'grape-juice':'葡萄汁', 'small-lime':'小青柠'});
 const key = 'cxliu-cocktail-shelf-v1';
 let shelf = new Set();
 try { shelf = new Set(JSON.parse(localStorage.getItem(key)) || []); } catch {}
@@ -20,6 +21,14 @@ async function start() {
     const entry = catalog.get(c._id) || {item:c, count:0};
     entry.count++;
     catalog.set(c._id,entry);
+  }
+  for (const [id,name] of Object.entries({'grape-juice':'Grape juice','small-lime':'小青柠',orange:'Orange'})) {
+    if (!catalog.has(id)) catalog.set(id,{item:{_id:id,name},count:0});
+  }
+  const shared = new URLSearchParams(location.hash.slice(1)).get('add');
+  if (shared) {
+    for (const id of shared.split(',')) if (catalog.has(id)) shelf.add(id);
+    try { localStorage.setItem(key, JSON.stringify([...shelf])); history.replaceState(null,'',location.pathname+location.search); } catch {}
   }
   const ranked = [...catalog.values()].sort((a,b)=>b.count-a.count);
   function materials() {
