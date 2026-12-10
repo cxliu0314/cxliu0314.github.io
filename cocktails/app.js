@@ -19,7 +19,7 @@ function node(tag, value) {
 function choices(i) { return [i, ...(i.substitutes || [])]; }
 function quantity(i) { return [i.amount, i.amount_max ? '– '+i.amount_max : '', bilingual(i.units)].filter(x => x != null && x !== '').join(' '); }
 async function start() {
-  const response = await fetch('recipes.json');
+  const response = await fetch('recipes.json?v=photos1');
   if (!response.ok) throw Error();
   const recipes = await response.json();
   const language = await fetch('zh.json');
@@ -94,7 +94,19 @@ async function start() {
         }
         if(r.garnish) card.append(node('p','装饰 / Garnish · '+bilingual(r.garnish)));
       };
-      list.append(card);
+      if (!missing.length && r.photo) {
+        const row = node('div','');
+        row.className = 'illustrated';
+        const image = document.createElement('img');
+        image.src = r.photo;
+        image.alt = bilingual(r.name);
+        image.loading = 'lazy';
+        image.onerror = () => row.replaceWith(card);
+        row.append(card,image);
+        list.append(row);
+      } else {
+        list.append(card);
+      }
     }
     el('results').replaceChildren(list);
     el('status').textContent=count ? count+' 款配方 · '+count+(count===1?' recipe':' recipes') : shelf.size ? '没有匹配配方。No matches. Try another filter.' : '请勾选材料或查看全部配方。Select ingredients or view all recipes.';

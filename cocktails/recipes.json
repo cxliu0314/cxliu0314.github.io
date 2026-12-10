@@ -7174,7 +7174,8 @@
     "substitutes": []
    }
   ],
-  "garnish": null
+  "garnish": null,
+  "photo": "photos/caipirinha.jpg"
  },
  {
   "name": "Calvados & Tonic",
@@ -9953,7 +9954,8 @@
     "substitutes": []
    }
   ],
-  "garnish": "Garnish with lime wedge."
+  "garnish": "Garnish with lime wedge.",
+  "photo": "photos/cuba-libre.jpg"
  },
  {
   "name": "Cucumber Gimlet",
@@ -10102,7 +10104,8 @@
     ]
    }
   ],
-  "garnish": "Lime wedge"
+  "garnish": "Lime wedge",
+  "photo": "photos/daiquiri.jpg"
  },
  {
   "name": "Daiquiri #4",
@@ -14794,7 +14797,8 @@
     "substitutes": []
    }
   ],
-  "garnish": "Any of the following to spice your cocktail: Lime, lemon, cucumber, mint, orange peel, juniper berries, blood orange slice, rosemary"
+  "garnish": "Any of the following to spice your cocktail: Lime, lemon, cucumber, mint, orange peel, juniper berries, blood orange slice, rosemary",
+  "photo": "photos/gin-tonic.jpg"
  },
  {
   "name": "Giving Basil",
@@ -32396,7 +32400,8 @@
     "substitutes": []
    }
   ],
-  "garnish": "Garnish with slice of orange or homemade orange twists"
+  "garnish": "Garnish with slice of orange or homemade orange twists",
+  "photo": "photos/screwdriver.jpg"
  },
  {
   "name": "Sea Breeze",
@@ -41315,7 +41320,8 @@
     "substitutes": []
    }
   ],
-  "garnish": null
+  "garnish": null,
+  "photo": "photos/whisky-highball.jpg"
  },
  {
   "name": "White Lady",
