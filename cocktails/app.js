@@ -40,8 +40,10 @@ async function start() {
     try { localStorage.setItem(key, JSON.stringify([...shelf])); history.replaceState(null,'',location.pathname+location.search); } catch {}
   }
   const ranked = [...catalog.values()].sort((a,b)=>b.count-a.count);
-  function materials() {
+  function materials(focusId) {
     const list = document.createDocumentFragment();
+    const selected = document.createDocumentFragment();
+    let focusedBox;
     for (const {item} of ranked) {
       if (!title(item).toLowerCase().includes(el('query').value.trim().toLowerCase())) continue;
       const label = node('label','');
@@ -50,11 +52,15 @@ async function start() {
       box.onchange=()=>{
         if(box.checked) shelf.add(item._id); else shelf.delete(item._id);
         try { localStorage.setItem(key,JSON.stringify([...shelf])); } catch {}
+        materials(item._id);
         results();
       };
-      label.append(box,' '+title(item)); list.append(label);
+      label.append(box,' '+title(item));
+      (box.checked ? selected : list).append(label);
+      if (item._id === focusId) focusedBox = box;
     }
-    el('items').replaceChildren(list);
+    el('items').replaceChildren(selected, list);
+    focusedBox?.focus({preventScroll:true});
   }
   function results() {
     el('stock').textContent='已有材料 · My ingredients · '+shelf.size;
@@ -93,7 +99,7 @@ async function start() {
     el('results').replaceChildren(list);
     el('status').textContent=count ? count+' 款配方 · '+count+(count===1?' recipe':' recipes') : shelf.size ? '没有匹配配方。No matches. Try another filter.' : '请勾选材料或查看全部配方。Select ingredients or view all recipes.';
   }
-  el('query').oninput=materials; el('mode').onchange=results;
+  el('query').oninput=()=>materials(); el('mode').onchange=results;
   materials(); results();
 }
 start().catch(()=>{el('status').textContent='配方加载失败，请刷新。Could not load recipes. Please refresh.';});
