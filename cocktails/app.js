@@ -4,25 +4,34 @@ Object.assign(zh, {cointreau:'君度', tonic:'汤力水', 'club-soda':'苏打水
 const key = 'cxliu-cocktail-shelf-v1';
 let shelf = new Set();
 try { shelf = new Set(JSON.parse(localStorage.getItem(key)) || []); } catch {}
-const title = i => zh[i._id] ? zh[i._id] + ' · ' + i.name : i.name;
+let translations = {};
+function bilingual(text, chinese) {
+  if (!text) return '';
+  const translated = chinese || translations[text.trim()];
+  return translated && translated !== text ? translated + ' · ' + text : text;
+}
+const title = i => bilingual(i.name, zh[i._id]);
 function node(tag, value) {
   const n = document.createElement(tag);
   n.textContent = value;
   return n;
 }
 function choices(i) { return [i, ...(i.substitutes || [])]; }
-function quantity(i) { return [i.amount, i.amount_max ? '– '+i.amount_max : '', i.units].filter(x => x != null && x !== '').join(' '); }
+function quantity(i) { return [i.amount, i.amount_max ? '– '+i.amount_max : '', bilingual(i.units)].filter(x => x != null && x !== '').join(' '); }
 async function start() {
   const response = await fetch('recipes.json');
   if (!response.ok) throw Error();
   const recipes = await response.json();
+  const language = await fetch('zh.json');
+  if (!language.ok) throw Error();
+  translations = await language.json();
   const catalog = new Map();
   for (const r of recipes) for (const i of r.ingredients) for (const c of choices(i)) {
     const entry = catalog.get(c._id) || {item:c, count:0};
     entry.count++;
     catalog.set(c._id,entry);
   }
-  for (const [id,name] of Object.entries({'grape-juice':'Grape juice','small-lime':'小青柠',orange:'Orange'})) {
+  for (const [id,name] of Object.entries({'grape-juice':'Grape juice','small-lime':'Small lime',orange:'Orange'})) {
     if (!catalog.has(id)) catalog.set(id,{item:{_id:id,name},count:0});
   }
   const shared = new URLSearchParams(location.hash.slice(1)).get('add');
@@ -48,7 +57,7 @@ async function start() {
     el('items').replaceChildren(list);
   }
   function results() {
-    el('stock').textContent='已有材料 · '+shelf.size;
+    el('stock').textContent='已有材料 · My ingredients · '+shelf.size;
     const list=document.createDocumentFragment();
     let count=0;
     for(const r of recipes) {
@@ -56,27 +65,35 @@ async function start() {
       if(el('mode').value!=='all' && missing.length!==Number(el('mode').value)) continue;
       count++;
       const card=node('details','');
-      card.append(node('summary',r.name));
-      if(missing.length) card.append(node('small','缺少 '+missing.map(title).join('、')));
+      card.append(node('summary',bilingual(r.name)));
+      if(missing.length) card.append(node('small','缺少 / Missing · '+missing.map(title).join('、')));
       card.ontoggle=()=>{
         if(!card.open || card.querySelector('ul')) return;
         const ingredients=node('ul','');
         for(const i of r.ingredients) {
-          const line=node('li',title(i)+' '+quantity(i)+(i.optional?'（可选）':''));
-          if(i.note) line.append(' · '+i.note);
-          for(const sub of i.substitutes || []) line.append(node('small',' / 可替换为 '+title(sub)+' '+quantity(sub)));
+          const line=node('li',title(i)+' '+quantity(i)+(i.optional?'（可选 / optional）':''));
+          if(i.note) line.append(' · '+bilingual(i.note));
+          for(const sub of i.substitutes || []) line.append(node('small',' / 替代 · Substitute: '+title(sub)+' '+quantity(sub)));
           ingredients.append(line);
         }
-        const steps=node('p',r.instructions); steps.className='steps';
-        card.append(ingredients,steps);
-        if(r.garnish) card.append(node('p','装饰 · '+r.garnish));
+        card.append(ingredients);
+        for (const step of r.instructions.split(/\n+/).map(s=>s.trim()).filter(Boolean)) {
+          const block = node('p',translations[step] || step);
+          if (translations[step] && translations[step] !== step) {
+            const english = node('small',step);
+            english.lang = 'en';
+            block.append(document.createElement('br'),english);
+          }
+          card.append(block);
+        }
+        if(r.garnish) card.append(node('p','装饰 / Garnish · '+bilingual(r.garnish)));
       };
       list.append(card);
     }
     el('results').replaceChildren(list);
-    el('status').textContent=count ? count+' 款配方' : shelf.size ? '没有匹配配方。可以切换到其他筛选。' : '先勾选已有材料，或切换到全部配方。';
+    el('status').textContent=count ? count+' 款配方 · '+count+(count===1?' recipe':' recipes') : shelf.size ? '没有匹配配方。No matches. Try another filter.' : '请勾选材料或查看全部配方。Select ingredients or view all recipes.';
   }
   el('query').oninput=materials; el('mode').onchange=results;
   materials(); results();
 }
-start().catch(()=>{el('status').textContent='配方加载失败，请刷新重试。';});
+start().catch(()=>{el('status').textContent='配方加载失败，请刷新。Could not load recipes. Please refresh.';});
